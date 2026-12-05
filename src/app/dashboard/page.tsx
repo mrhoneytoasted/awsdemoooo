@@ -7,6 +7,7 @@ import { AppShell, PageHeading } from "@/components/AppShell";
 import { asObject, formatNumber, pick, type JsonObject } from "@/lib/data";
 import { LatestTelemetryCard } from "@/components/LatestTelemetryCard";
 import { DataChart } from "@/components/DataChart";
+import { authenticatedFetch } from "@/lib/auth";
 
 type StationResult = { stations?: JsonObject[] };
 export default function DashboardPage() {
@@ -19,8 +20,8 @@ export default function DashboardPage() {
   const refresh = useCallback(async () => {
     try {
       const [stationResponse, dashboardResponse] = await Promise.all([
-        fetch("/api/backend/api/stations", { cache: "no-store" }),
-        fetch("/api/backend/api/dashboard", { cache: "no-store" }),
+        authenticatedFetch("/api/backend/api/stations"),
+        authenticatedFetch("/api/backend/api/dashboard"),
       ]);
       if (!stationResponse.ok) throw new Error(`Stations API returned ${stationResponse.status}`);
       if (!dashboardResponse.ok) throw new Error(`Dashboard API returned ${dashboardResponse.status}`);

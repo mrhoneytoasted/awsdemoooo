@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Activity, AlertCircle, Clock3, Radio } from "lucide-react";
+import { authenticatedFetch } from "@/lib/auth";
 
 type TelemetrySample = {
   sample_id: string | number;
@@ -41,7 +42,7 @@ export function LatestTelemetryCard() {
       if (inFlight) return;
       inFlight = true;
       try {
-        const response = await fetch(
+        const response = await authenticatedFetch(
           "/api/telemetry/latest?device_id=" + encodeURIComponent("test-node-01") + "&limit=1",
           { cache: "no-store" },
         );

@@ -10,9 +10,12 @@ export async function GET(request: Request) {
     if (value) upstream.searchParams.set(key, value);
   }
   try {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    const authorization = request.headers.get("authorization");
+    if (authorization) headers.Authorization = authorization;
     const response = await fetch(upstream, {
       cache: "no-store",
-      headers: { Accept: "application/json" },
+      headers,
       signal: AbortSignal.timeout(8000),
     });
     return new Response(await response.text(), {

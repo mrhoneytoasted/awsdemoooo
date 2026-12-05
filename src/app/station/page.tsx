@@ -5,13 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronRight, Droplet, MapPin, Search } from "lucide-react";
 import { AppShell, PageHeading } from "@/components/AppShell";
 import { asObject, formatDate, formatNumber, type JsonObject } from "@/lib/data";
+import { authenticatedFetch } from "@/lib/auth";
 
 export default function StationManagementPage() {
   const [stations, setStations] = useState<JsonObject[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  useEffect(() => { fetch("/api/backend/api/stations", { cache: "no-store" }).then(async response => { if (!response.ok) throw new Error(`Stations API returned ${response.status}`); const data = await response.json(); setStations(Array.isArray(data.stations) ? data.stations.map(asObject) : []); }).catch(cause => setError(cause instanceof Error ? cause.message : "Could not load stations.")).finally(() => setLoading(false)); }, []);
+  useEffect(() => { authenticatedFetch("/api/backend/api/stations").then(async response => { if (!response.ok) throw new Error(`Stations API returned ${response.status}`); const data = await response.json(); setStations(Array.isArray(data.stations) ? data.stations.map(asObject) : []); }).catch(cause => setError(cause instanceof Error ? cause.message : "Could not load stations.")).finally(() => setLoading(false)); }, []);
   const filtered = useMemo(() => stations.filter(station => JSON.stringify(station).toLowerCase().includes(query.toLowerCase())), [stations, query]);
   return <AppShell title="Station management"><main className="content"><PageHeading eyebrow="FLEET · API DATA" title="Station management" subtitle="Stations returned by the connected API."/>
     <div className="station-toolbar"><label className="search-wrap"><Search size={14}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search station data..." aria-label="Search stations"/></label><span className="filter-chip">{stations.length} stations</span></div>
